@@ -36,9 +36,9 @@ const (
 )
 
 type MazeConnection struct {
-	mode      ConnectMode
-	rpcclient *rpc.Client
-	udpconn   net.Conn // TODO add checks to mke sure we've connected
+	mode       ConnectMode
+	rpcclient  *rpc.Client
+	socketconn net.Conn // TODO add checks to mke sure we've connected
 }
 
 func (mc *MazeConnection) Init(mode ConnectMode) (err error) {

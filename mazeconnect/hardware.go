@@ -37,11 +37,11 @@ func (mc *MazeConnection) hw_init() (err error) {
 		}
 	}
 
-	udpnet, err := net.Dial("udp", serverAddr)
+	socketconn, err := net.Dial("tcp", serverAddr)
 	if err != nil {
 		return
 	}
-	mc.udpconn = udpnet
+	mc.socketconn = socketconn
 
 	return
 }
@@ -49,22 +49,28 @@ func (mc *MazeConnection) hw_init() (err error) {
 // step forward
 func (mc *MazeConnection) hw_stepforward() (err error) {
 
-	_, err = mc.udpconn.Write([]byte("df"))
-	if err != nil {
-		return
-	}
-
 	c := make(chan string)
 	go func() {
-		mystr, thiserr := bufio.NewReader(mc.udpconn).ReadString('\n')
+		mystr, thiserr := bufio.NewReader(mc.socketconn).ReadString('\n')
 		err = thiserr
 		c <- mystr
 	}()
-	select {
-	case <-c:
-	case <-time.After(10 * time.Second):
-		err = errors.New("hw_stepforward() timeout")
-		return
+
+	for range 3 {
+
+		_, err = mc.socketconn.Write([]byte("df"))
+		if err != nil {
+			return
+		}
+
+		select {
+		case <-c:
+			err = nil
+			return
+		case <-time.After(6 * time.Second):
+			err = errors.New("hw_stepforward() timeout")
+		}
+		log.Println("Retrying...")
 	}
 
 	return
@@ -73,23 +79,31 @@ func (mc *MazeConnection) hw_stepforward() (err error) {
 func (mc *MazeConnection) hw_observewalls() (wallstate []int, err error) {
 	wallstate = make([]int, 4)
 
-	_, err = mc.udpconn.Write([]byte("sw"))
-	if err != nil {
-		return
-	}
-
 	c := make(chan string)
 	var data string
 	go func() {
-		mystr, thiserr := bufio.NewReader(mc.udpconn).ReadString('\n')
+		mystr, thiserr := bufio.NewReader(mc.socketconn).ReadString('\n')
 		err = thiserr
 		c <- mystr
 	}()
-	select {
-	case data = <-c:
-	case <-time.After(10 * time.Second):
-		err = errors.New("hw_observewalls() timeout")
-		return
+
+	for range 3 {
+
+		_, err = mc.socketconn.Write([]byte("sw"))
+		if err != nil {
+			return
+		}
+
+		select {
+		case data = <-c:
+			err = nil
+			return
+		case <-time.After(6 * time.Second):
+			err = errors.New("hw_observewalls() timeout")
+		}
+
+		log.Println("Retrying...")
+
 	}
 
 	//if len(data) != 5 {
@@ -110,14 +124,14 @@ func (mc *MazeConnection) hw_observewalls() (wallstate []int, err error) {
 
 func (mc *MazeConnection) hw_turnleft() (err error) {
 
-	_, err = mc.udpconn.Write([]byte("tl"))
+	_, err = mc.socketconn.Write([]byte("tl"))
 	if err != nil {
 		return
 	}
 
 	c := make(chan string)
 	go func() {
-		mystr, thiserr := bufio.NewReader(mc.udpconn).ReadString('\n')
+		mystr, thiserr := bufio.NewReader(mc.socketconn).ReadString('\n')
 		err = thiserr
 		c <- mystr
 	}()
@@ -132,14 +146,14 @@ func (mc *MazeConnection) hw_turnleft() (err error) {
 
 func (mc *MazeConnection) hw_turnright() (err error) {
 
-	_, err = mc.udpconn.Write([]byte("tr"))
+	_, err = mc.socketconn.Write([]byte("tr"))
 	if err != nil {
 		return
 	}
 
 	c := make(chan string)
 	go func() {
-		mystr, thiserr := bufio.NewReader(mc.udpconn).ReadString('\n')
+		mystr, thiserr := bufio.NewReader(mc.socketconn).ReadString('\n')
 		err = thiserr
 		c <- mystr
 	}()
@@ -156,14 +170,14 @@ func (mc *MazeConnection) hw_turnright() (err error) {
 func (mc *MazeConnection) hw_retrievedebugdata() (debugstr string, err error) {
 	err = nil
 
-	_, err = mc.udpconn.Write([]byte("debug"))
+	_, err = mc.socketconn.Write([]byte("debug"))
 	if err != nil {
 		return
 	}
 
 	c := make(chan string)
 	go func() {
-		mystr, thiserr := bufio.NewReader(mc.udpconn).ReadString('\n')
+		mystr, thiserr := bufio.NewReader(mc.socketconn).ReadString('\n')
 		err = thiserr
 		c <- mystr
 	}()
