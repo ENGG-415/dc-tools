@@ -8,7 +8,7 @@ import (
 
 // connect to maze simulator
 func (mc *MazeConnection) sim_init() (err error) {
-	client, err := rpc.DialHTTP("tcp", "127.0.0.1:1234")
+	client, err := rpc.DialHTTP("tcp", "127.0.0.1:1234") // TODO let us choose the port!
 	if err != nil {
 		return
 	}
@@ -17,14 +17,22 @@ func (mc *MazeConnection) sim_init() (err error) {
 }
 
 // set agent state
-func (mc *MazeConnection) sim_setagentstate(agentid int, cellid int, thetadeg int) (err error) {
+func (mc *MazeConnection) sim_setagentstate(agentid int, cellid int, thetadeg int, visible bool) (err error) {
 	var j int
 	state := RemoteAgentState{
 		AgentID:  agentid,
 		CellIdx:  cellid,
 		ThetaDeg: thetadeg,
+		Visible:  visible,
 	}
 	err = mc.rpcclient.Call("Game.RemoteSetAgentState", state, &j)
+	return
+}
+
+// toggle agent visibility
+func (mc *MazeConnection) sim_toggleagentvisibility(agentid int) (err error) {
+	var j int
+	err = mc.rpcclient.Call("Game.RemoteToggleAgentState", agentid, &j)
 	return
 }
 

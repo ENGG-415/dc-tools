@@ -24,6 +24,7 @@ type RemoteAgentState struct {
 	AgentID  int
 	CellIdx  int
 	ThetaDeg int
+	Visible  bool
 }
 
 type RemoteReturn struct {
@@ -62,13 +63,24 @@ func (mc *MazeConnection) Init(mode ConnectMode) (err error) {
 	return
 }
 
-func (mc *MazeConnection) SetAgentState(agentid int, cellid int, thetadeg int) (err error) {
+func (mc *MazeConnection) SetAgentState(agentid int, cellid int, thetadeg int, visible bool) (err error) {
 	err = nil
 	switch mc.mode {
 	case M_simulator:
-		err = mc.sim_setagentstate(agentid, cellid, thetadeg)
+		err = mc.sim_setagentstate(agentid, cellid, thetadeg, visible)
 	default:
 		err = errors.New("cannot set agent state in this mode")
+	}
+	return
+}
+
+func (mc *MazeConnection) ToggleAgentVisibility(agentid int) (err error) {
+	err = nil
+	switch mc.mode {
+	case M_simulator:
+		err = mc.sim_toggleagentvisibility(agentid)
+	default:
+		err = errors.New("cannot toggle agent visibility in this mode")
 	}
 	return
 }
