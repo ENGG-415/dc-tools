@@ -17,12 +17,13 @@ func (mc *MazeConnection) sim_init() (err error) {
 }
 
 // set agent state
-func (mc *MazeConnection) sim_setagentstate(agentid int, cellid int, thetadeg int, visible bool) (err error) {
+func (mc *MazeConnection) sim_setagentstate(agentid int, cellid int, thetadeg int, color string, visible bool) (err error) {
 	var j int
 	state := RemoteAgentState{
 		AgentID:  agentid,
 		CellIdx:  cellid,
 		ThetaDeg: thetadeg,
+		Color:    color,
 		Visible:  visible,
 	}
 	err = mc.rpcclient.Call("Game.RemoteSetAgentState", state, &j)
