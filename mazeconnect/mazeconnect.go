@@ -64,6 +64,18 @@ func (mc *MazeConnection) Init(mode ConnectMode) (err error) {
 	return
 }
 
+func (mc *MazeConnection) AddAgent(cellid int, thetadeg int, color string, visible bool) (agentid int, err error) {
+	err = nil
+
+	switch mc.mode {
+	case M_simulator:
+		agentid, err = mc.sim_addagent(cellid, thetadeg, color, visible)
+	default:
+		err = errors.New("cannot add agent in this mode")
+	}
+	return
+}
+
 func (mc *MazeConnection) SetAgentState(agentid int, cellid int, thetadeg int, color string, visible bool) (err error) {
 	err = nil
 	switch mc.mode {
