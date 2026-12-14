@@ -17,7 +17,7 @@ func (mc *MazeConnection) sim_init() (err error) {
 }
 
 // add an agent
-func (mc *MazeConnection) sim_addagent(cellid int, thetadeg int, color string, visible bool) (agentid int, err error) {
+func (mc *MazeConnection) sim_addagent(cellid int, thetadeg int, color color.RGBA, visible bool) (agentid int, err error) {
 	var j int
 	state := RemoteAgentState{
 		AgentID:  agentid,
@@ -32,7 +32,7 @@ func (mc *MazeConnection) sim_addagent(cellid int, thetadeg int, color string, v
 }
 
 // set agent state
-func (mc *MazeConnection) sim_setagentstate(agentid int, cellid int, thetadeg int, color string, visible bool) (err error) {
+func (mc *MazeConnection) sim_setagentstate(agentid int, cellid int, thetadeg int, color color.RGBA, visible bool) (err error) {
 	var j int
 	state := RemoteAgentState{
 		AgentID:  agentid,

@@ -24,7 +24,7 @@ type RemoteAgentState struct {
 	AgentID  int
 	CellIdx  int
 	ThetaDeg int
-	Color    string
+	Color    color.RGBA
 	Visible  bool
 }
 
@@ -64,7 +64,7 @@ func (mc *MazeConnection) Init(mode ConnectMode) (err error) {
 	return
 }
 
-func (mc *MazeConnection) AddAgent(cellid int, thetadeg int, color string, visible bool) (agentid int, err error) {
+func (mc *MazeConnection) AddAgent(cellid int, thetadeg int, color color.RGBA, visible bool) (agentid int, err error) {
 	err = nil
 
 	switch mc.mode {
@@ -76,7 +76,7 @@ func (mc *MazeConnection) AddAgent(cellid int, thetadeg int, color string, visib
 	return
 }
 
-func (mc *MazeConnection) SetAgentState(agentid int, cellid int, thetadeg int, color string, visible bool) (err error) {
+func (mc *MazeConnection) SetAgentState(agentid int, cellid int, thetadeg int, color color.RGBA, visible bool) (err error) {
 	err = nil
 	switch mc.mode {
 	case M_simulator:
