@@ -17,19 +17,6 @@ Configuration and setup utilities for structured logging throughout the applicat
 - **File:** `logconfig.go`
 - **Purpose:** Centralized logging configuration management
 
-### `mazeconnect`
-
-Hardware simulation and network communication for distributed maze-solving applications.
-
-- **Files:** `hardware.go`, `mazeconnect.go`, `simulator.go`
-- **Purpose:** Simulates hardware components and manages connections between distributed maze solvers
-
-### `mazeio`
-
-Input/output operations for maze data handling and testing.
-
-- **Files:** `mazeio.go`, `mazeio_test.go`, `mazeio_test.json`
-- **Purpose:** Provides interfaces for reading, writing, and testing maze configurations
 
 ### `playingcards`
 
